@@ -260,11 +260,11 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
         <div className="hidden md:flex w-full md:w-1/3 justify-center z-10 pr-4">
           {headerNovel ? (
             <div 
-              className="w-68 h-[380px] bg-white rounded-2xl border border-[#dfbb5c]/30 shadow-2xl overflow-hidden transform rotate-3 hover:rotate-1 hover:scale-105 transition-all duration-500 cursor-pointer flex flex-col justify-between group" 
+              className="w-68 h-[320px] bg-white rounded-2xl border border-[#dfbb5c]/30 shadow-2xl overflow-hidden transform rotate-3 hover:rotate-1 hover:scale-105 transition-all duration-500 cursor-pointer flex flex-col justify-between group" 
               onClick={() => onNavigate('novel', headerNovel.id)}
             >
               {/* Cover representation */}
-              <div className="h-[230px] relative overflow-hidden bg-slate-100 flex-shrink-0">
+              <div className="w-full aspect-[16/9] relative overflow-hidden bg-slate-100 flex-shrink-0">
                 {headerNovel.coverImageUrl ? (
                   <img
                     src={headerNovel.coverImageUrl}
@@ -280,10 +280,10 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
                 ) : null}
                 
                 {/* Fallback pattern */}
-                <div className={`absolute inset-0 bg-gradient-to-br from-[#8b0000] to-[#dfbb5c] flex flex-col justify-end p-6 ${headerNovel.coverImageUrl ? 'hidden' : ''}`}>
-                  <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-[9px] text-[#dfbb5c] px-2 py-0.5 rounded uppercase border border-[#dfbb5c]/30 font-mono">Special Edit</div>
-                  <span className="text-[10px] uppercase tracking-widest text-white/70 mb-1 font-mono">الفاظِ عشق</span>
-                  <h3 className="text-2xl font-bold text-white font-urdu leading-tight">{headerNovel.title}</h3>
+                <div className={`absolute inset-0 bg-gradient-to-br from-[#8b0000] to-[#dfbb5c] flex flex-col justify-end p-4 ${headerNovel.coverImageUrl ? 'hidden' : ''}`}>
+                  <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-[8px] text-[#dfbb5c] px-2 py-0.5 rounded uppercase border border-[#dfbb5c]/30 font-mono">Special Edit</div>
+                  <span className="text-[9px] uppercase tracking-widest text-white/70 mb-0.5 font-mono">الفاظِ عشق</span>
+                  <h3 className="text-lg font-bold text-white font-urdu leading-tight">{headerNovel.title}</h3>
                 </div>
 
                 {/* Overlays */}
@@ -295,7 +295,7 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
               {/* Text content details */}
               <div className="p-4 flex-grow flex flex-col justify-between bg-[#fcfaf6]/80 text-right">
                 <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-slate-800 font-urdu leading-none">{headerNovel.title}</h3>
+                  <h3 className="text-base font-bold text-slate-800 font-urdu leading-none">{headerNovel.title}</h3>
                   <p className="text-xs text-[#8b0000] font-urdu font-bold">تحریر: {headerNovel.author}</p>
                   <p className="text-[11px] text-slate-600 font-urdu line-clamp-2 leading-relaxed pt-1">
                     {headerNovel.tagline || headerNovel.summary}
@@ -311,18 +311,18 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
               </div>
             </div>
           ) : (
-            <div className="w-68 h-88 bg-white rounded-xl border border-black/5 shadow-2xl overflow-hidden transform rotate-3 hover:rotate-1 hover:scale-105 transition-all duration-500 cursor-pointer" onClick={() => onNavigate('novels')}>
-              <div className="h-2/3 bg-gradient-to-b from-[#8b0000] to-[#dfbb5c] p-6 flex flex-col justify-end relative">
-                <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-[9px] text-[#dfbb5c] px-2 py-0.5 rounded uppercase border border-[#dfbb5c]/30 font-mono">Featured Monthly</div>
-                <span className="text-[10px] uppercase tracking-widest text-white/50 mb-1 font-mono">Romance Novel</span>
-                <h3 className="text-2xl font-bold text-white font-serif leading-none">Junoon-e-Ishq</h3>
+            <div className="w-68 h-[320px] bg-white rounded-xl border border-black/5 shadow-2xl overflow-hidden transform rotate-3 hover:rotate-1 hover:scale-105 transition-all duration-500 cursor-pointer flex flex-col justify-between" onClick={() => onNavigate('novels')}>
+              <div className="w-full aspect-[16/9] bg-gradient-to-b from-[#8b0000] to-[#dfbb5c] p-4 flex flex-col justify-end relative flex-shrink-0">
+                <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-[8px] text-[#dfbb5c] px-2 py-0.5 rounded uppercase border border-[#dfbb5c]/30 font-mono">Featured Monthly</div>
+                <span className="text-[9px] uppercase tracking-widest text-white/50 mb-0.5 font-mono">Romance Novel</span>
+                <h3 className="text-lg font-bold text-white font-serif leading-none">Junoon-e-Ishq</h3>
               </div>
-              <div className="p-4 space-y-2 bg-[#fcfaf6]/80">
-                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+              <div className="p-4 space-y-1 bg-[#fcfaf6]/80 flex-grow flex flex-col justify-between">
+                <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
                   A timeless tale of obsession and sacrifice. Experience Pakistani and Urdu romantic library assets.
                 </p>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-[10px] px-2 py-1 bg-[#8b0000]/10 text-[#8b0000] rounded border border-[#8b0000]/10 font-mono font-bold">Complete</span>
+                <div className="flex justify-between items-center text-xs border-t border-black/5 pt-2 mt-1">
+                  <span className="text-[10px] px-2 py-0.5 bg-[#8b0000]/10 text-[#8b0000] rounded border border-[#8b0000]/10 font-mono font-bold">Complete</span>
                   <span className="font-mono text-slate-500 text-[10px]">Premium Script</span>
                 </div>
               </div>
