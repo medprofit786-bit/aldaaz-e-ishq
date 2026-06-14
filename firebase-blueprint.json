@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "Novel": {
+      "title": "Novel",
+      "description": "Represents an Urdu novel document",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the novel in Urdu"
+        },
+        "author": {
+          "type": "string",
+          "description": "The name of the author in Urdu"
+        },
+        "summary": {
+          "type": "string",
+          "description": "A synopsis or summary of the novel's plot"
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "description": "URL of the cover image stored in Firebase Storage or external link"
+        },
+        "pdfUrl": {
+          "type": "string",
+          "description": "URL of the PDF file stored in Firebase Storage"
+        },
+        "genre": {
+          "type": "array",
+          "description": "List of genres associated with this novel"
+        },
+        "parts": {
+          "type": "number",
+          "description": "Number of parts or episodes"
+        },
+        "chapters": {
+          "type": "number",
+          "description": "Total chapters count"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["complete", "ongoing"],
+          "description": "Whether the novel is complete or currently ongoing"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether this novel is handpicked to be featured on the homepage"
+        },
+        "relatedNovels": {
+          "type": "array",
+          "description": "List of other novel document IDs selected as related by the admin"
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Timestamp indicating when the novel page was created"
+        },
+        "order": {
+          "type": "number",
+          "description": "Position order for list sorting"
+        }
+      },
+      "required": [
+        "title",
+        "author",
+        "summary",
+        "coverImageUrl",
+        "parts",
+        "chapters",
+        "status",
+        "featured",
+        "relatedNovels"
+      ]
+    }
+  },
+  "firestore": {
+    "novels/{novelId}": {
+      "schema": "Novel",
+      "description": "Main collection for storing novels"
+    }
+  }
+}

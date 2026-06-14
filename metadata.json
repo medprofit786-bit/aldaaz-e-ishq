@@ -1,0 +1,6 @@
+{
+  "name": "Alfaaz-e-Ishq",
+  "description": "Urdu and Pakistani Romantic novels reading platform with dark cinematic theme and dynamic updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
