@@ -33,8 +33,8 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
       id="main-navigation"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-black/80 backdrop-blur-xl border-b border-[#c9a84c]/30 shadow-lg'
-          : 'bg-black/40 backdrop-blur-xl border-b border-white/5'
+          ? 'bg-[#fcfaf6]/90 backdrop-blur-xl border-b border-[#dfbb5c]/40 shadow-sm'
+          : 'bg-[#fcfaf6]/60 backdrop-blur-xl border-b border-black/5'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,14 +45,14 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="w-10 h-10 bg-gradient-to-tr from-[#8b0000] to-[#c9a84c] rounded-lg flex items-center justify-center shadow-lg shadow-[#8b0000]/20 group-hover:scale-105 transition-transform duration-300">
+            <div className="w-10 h-10 bg-gradient-to-tr from-[#8b0000] to-[#dfbb5c] rounded-lg flex items-center justify-center shadow-lg shadow-[#8b0000]/10 group-hover:scale-105 transition-transform duration-300">
               <span className="text-xl font-serif font-black text-white">AI</span>
             </div>
             <div className="flex flex-col text-left">
-              <span className="font-serif font-bold text-xl tracking-tight text-[#c9a84c] group-hover:text-[#dfbb5c] transition-colors leading-tight">
+              <span className="font-serif font-bold text-xl tracking-tight text-[#8b0000] group-hover:text-[#dfbb5c] transition-colors leading-tight">
                 Alfaaz-e-Ishq
               </span>
-              <span className="font-mono text-[9px] text-gray-500 tracking-[0.2em] uppercase">
+              <span className="font-mono text-[9px] text-[#8b0000]/70 tracking-[0.2em] uppercase font-bold">
                 Urdu Novel Portal
               </span>
             </div>
@@ -68,13 +68,13 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
                     key={item.view}
                     id={`nav-btn-${item.view}`}
                     onClick={() => handleNavClick(item.view)}
-                    className={`relative text-sm tracking-wide font-medium py-2 px-1 transition-all duration-300 hover:text-[#c9a84c] ${
-                      isActive ? 'text-[#c9a84c]' : 'text-gray-300'
+                    className={`relative text-sm tracking-wide font-medium py-2 px-1 transition-all duration-300 hover:text-[#8b0000] ${
+                      isActive ? 'text-[#8b0000] font-bold' : 'text-slate-700'
                     }`}
                   >
                     {item.label}
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#c9a84c] shadow-[0_0_8px_#c9a84c] rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#8b0000] shadow-[0_0_8px_#8b0000] rounded-full" />
                     )}
                   </button>
                 );
@@ -96,7 +96,7 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
               <button
                 id="mobile-menu-toggle"
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                className="p-2 rounded-lg text-slate-700 hover:text-[#8b0000] hover:bg-[#8b0000]/5 transition-colors"
                 aria-label="Toggle Menu"
               >
                 {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -110,7 +110,7 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
       {isOpen && (
         <div
           id="mobile-nav-panel"
-          className="md:hidden bg-[#0a0a0a]/95 backdrop-blur-lg border-b border-[#c9a84c]/20"
+          className="md:hidden bg-[#fcfaf6]/95 backdrop-blur-lg border-b border-[#dfbb5c]/20"
         >
           <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3 text-right">
             {navItems.map((item) => {
@@ -122,8 +122,8 @@ export default function Header({ currentView, onNavigate }: HeaderProps) {
                   onClick={() => handleNavClick(item.view)}
                   className={`w-full block text-right px-4 py-3 rounded-lg text-base font-medium transition-all ${
                     isActive
-                      ? 'bg-[#8b0000]/30 text-[#c9a84c] border-r-4 border-[#c9a84c]'
-                      : 'text-gray-300 hover:bg-white/5'
+                      ? 'bg-[#8b0000]/10 text-[#8b0000] font-bold border-r-4 border-[#8b0000]'
+                      : 'text-slate-700 hover:bg-slate-200/50'
                   }`}
                 >
                   {item.label}

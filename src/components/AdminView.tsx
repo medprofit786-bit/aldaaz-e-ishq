@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { db, storage, handleFirestoreError, OperationType } from '../firebase-config';
-import { Novel } from '../types';
+import { Novel, Playlist } from '../types';
 import { Lock, Plus, Pencil, Trash, Save, Sparkles, Upload, Loader2, Database, AlertTriangle, Eye, ArrowRight } from 'lucide-react';
 
 interface AdminViewProps {
@@ -36,6 +36,15 @@ export default function AdminView({ onNavigate }: AdminViewProps) {
   const [order, setOrder] = useState(1);
   const [tagline, setTagline] = useState('');
 
+  // Playlist states
+  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [isEditingPlaylist, setIsEditingPlaylist] = useState(false);
+  const [currentPlaylistId, setCurrentPlaylistId] = useState<string | null>(null);
+  const [playlistName, setPlaylistName] = useState('');
+  const [playlistDescription, setPlaylistDescription] = useState('');
+  const [playlistNovelIds, setPlaylistNovelIds] = useState<string[]>([]);
+  const [isSavingPlaylist, setIsSavingPlaylist] = useState(false);
+
   // Header configuration states
   const [selectedHeaderNovelId, setSelectedHeaderNovelId] = useState('');
   const [isSettingHeader, setIsSettingHeader] = useState(false);
@@ -67,6 +76,25 @@ export default function AdminView({ onNavigate }: AdminViewProps) {
       },
       (error) => {
         handleFirestoreError(error, OperationType.GET, 'novels');
+      }
+    );
+    return () => unsubscribe();
+  }, [isAuthenticated]);
+
+  // Subscribe to all playlists in real-time
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const unsubscribe = onSnapshot(
+      collection(db, 'playlists'),
+      (snapshot) => {
+        const list = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Playlist[];
+        setPlaylists(list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'playlists');
       }
     );
     return () => unsubscribe();
@@ -452,6 +480,85 @@ export default function AdminView({ onNavigate }: AdminViewProps) {
     }
   };
 
+  // PLAYLIST OPERATION HANDLERS
+  const handlePlaylistSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!playlistName.trim()) {
+      setErrorMsg('براہ کرم پله لسٹ کا نام درج کریں۔ (Please enter a playlist name.)');
+      return;
+    }
+    if (playlistNovelIds.length === 0) {
+      setErrorMsg('براہ کرم کم از کم ایک ناول منتخب کریں۔ (Please select at least one novel.)');
+      return;
+    }
+
+    setIsSavingPlaylist(true);
+    setErrorMsg('');
+    setSuccessMsg(isEditingPlaylist ? 'پلے لسٹ اپ ڈیٹ ہو رہی ہے...' : 'پلے لسٹ محفوظ کی جا رہی ہے...');
+
+    try {
+      const payload = {
+        name: playlistName,
+        description: playlistDescription,
+        novelIds: playlistNovelIds,
+        createdAt: isEditingPlaylist ? (playlists.find((p) => p.id === currentPlaylistId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+        passcode: '@Adminauthorize', // Passed to bypass firestore rules checks
+      };
+
+      if (isEditingPlaylist && currentPlaylistId) {
+        await updateDoc(doc(db, 'playlists', currentPlaylistId), payload);
+        setSuccessMsg('پلے لسٹ کامیابی سے اپ ڈیٹ ہو گئی! (Playlist updated!)');
+      } else {
+        await addDoc(collection(db, 'playlists'), payload);
+        setSuccessMsg('پلے لسٹ کامیابی سے شامل ہو گئی! (Playlist created!)');
+      }
+
+      // Reset form
+      setPlaylistName('');
+      setPlaylistDescription('');
+      setPlaylistNovelIds([]);
+      setIsEditingPlaylist(false);
+      setCurrentPlaylistId(null);
+      setTimeout(() => setSuccessMsg(''), 4000);
+    } catch (err: any) {
+      console.error('Error saving playlist:', err);
+      setErrorMsg('پلے لسٹ محفوظ کرنے میں خرابی پیش آئی۔');
+    } finally {
+      setIsSavingPlaylist(false);
+    }
+  };
+
+  const handlePlaylistDelete = async (id: string, name: string) => {
+    if (!confirm(`کیا آپ واقعی "${name}" پلے لسٹ کو حذف کرنا چاہتے ہیں؟`)) return;
+    try {
+      await deleteDoc(doc(db, 'playlists', id));
+      setSuccessMsg('پلے لسٹ کامیابی سے حذف ہو گئی! (Playlist deleted!)');
+      setTimeout(() => setSuccessMsg(''), 4000);
+    } catch (err: any) {
+      console.error('Error deleting playlist:', err);
+      setErrorMsg('پلے لسٹ حذف کرنے میں خرابی پیش آئی۔');
+    }
+  };
+
+  const handlePlaylistEditLoad = (playlist: Playlist) => {
+    setIsEditingPlaylist(true);
+    setCurrentPlaylistId(playlist.id);
+    setPlaylistName(playlist.name);
+    setPlaylistDescription(playlist.description || '');
+    setPlaylistNovelIds(playlist.novelIds || []);
+    // Scroll smoothly to playlist writer form
+    const formElement = document.getElementById('playlist-form-anchor');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleNovelCheckboxToggle = (novelId: string) => {
+    setPlaylistNovelIds((prev) =>
+      prev.includes(novelId) ? prev.filter((id) => id !== novelId) : [...prev, novelId]
+    );
+  };
+
   const handleSetHeaderNovel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedHeaderNovelId) return;
@@ -651,6 +758,198 @@ export default function AdminView({ onNavigate }: AdminViewProps) {
             </button>
           </form>
         )}
+      </div>
+
+      {/* PLAYLIST MANAGER SECTION */}
+      <div id="playlist-form-anchor" className="bg-[#111827] border-2 border-[#dfbb5c] rounded-2xl p-6 md:p-8 space-y-6 text-right shadow-2xl">
+        <div className="flex flex-col md:flex-row items-center justify-between border-b border-[#8b0000]/30 pb-4 gap-2 text-right" style={{ flexDirection: 'row-reverse' }}>
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-[#dfbb5c] animate-pulse" />
+            <h3 className="font-serif font-bold text-xl text-[#dfbb5c]">
+              پلے لسٹ مینیجر (Combine & Create Playlists)
+            </h3>
+          </div>
+          <p className="text-xs text-slate-300 font-medium">
+            Combine multiple novels/parts into designated playlists for the home page.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Playlist Form */}
+          <form onSubmit={handlePlaylistSave} className="lg:col-span-7 bg-black/50 border border-white/10 rounded-xl p-5 md:p-6 space-y-4">
+            <h4 className="font-urdu font-bold text-[#dfbb5c] text-base border-b border-white/10 pb-2">
+              {isEditingPlaylist ? 'پلے لسٹ ایڈٹ کریں (Edit Playlist)' : 'نئی پلے لسٹ بنائیں (Create Playlist)'}
+            </h4>
+
+            {/* Title / Name */}
+            <div className="space-y-1">
+              <label className="block text-xs font-bold text-white uppercase font-sans">
+                پلے لسٹ کا نام (Playlist Name) <span className="text-[#8b0000]">*</span>
+              </label>
+              <input
+                id="playlist-name-input"
+                type="text"
+                placeholder="مثال: محبت کا سفر، رومانوی ناولز..."
+                value={playlistName}
+                onChange={(e) => setPlaylistName(e.target.value)}
+                className="w-full px-4 py-3 bg-[#0a0a0f] border border-white/20 focus:border-[#dfbb5c] rounded-xl text-right text-sm text-white font-urdu outline-none"
+                dir="rtl"
+              />
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1">
+              <label className="block text-xs font-bold text-white uppercase font-sans">
+                تفصیل (Description)
+              </label>
+              <textarea
+                id="playlist-desc-input"
+                placeholder="پلے لسٹ کے بارے میں کچھ سطریں لکھیں..."
+                value={playlistDescription}
+                onChange={(e) => setPlaylistDescription(e.target.value)}
+                rows={2}
+                className="w-full px-4 py-3 bg-[#0a0a0f] border border-white/20 focus:border-[#dfbb5c] rounded-xl text-right text-sm text-white font-urdu outline-none resize-none"
+                dir="rtl"
+              />
+            </div>
+
+            {/* Novel Selection Checkboxes */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-white uppercase font-sans">
+                ناولز منتخب کریں (Select Novels) <span className="text-[#8b0000]">*</span>
+              </label>
+              
+              {novels.length === 0 ? (
+                <p className="text-xs text-rose-300 italic">پہلے کم از کم ایک ناول شامل کریں!</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-48 overflow-y-auto bg-black/45 border border-white/10 rounded-xl p-3 scrollbar-thin">
+                  {novels.map((n) => {
+                    const isChecked = playlistNovelIds.includes(n.id);
+                    return (
+                      <div 
+                        key={n.id} 
+                        onClick={() => handleNovelCheckboxToggle(n.id)}
+                        className={`p-2.5 rounded-lg border flex items-center justify-between gap-3 text-right cursor-pointer select-none transition-all ${
+                          isChecked 
+                            ? 'bg-[#8b0000]/30 border-[#dfbb5c] text-white' 
+                            : 'bg-[#0a0a0f]/60 border-white/5 text-slate-300 hover:border-white/15'
+                        }`}
+                      >
+                        <span className={`w-4 h-4 rounded flex items-center justify-center border transition-all ${
+                          isChecked ? 'bg-[#dfbb5c] border-[#dfbb5c] text-black' : 'border-white/20'
+                        }`}>
+                          {isChecked && '✓'}
+                        </span>
+                        
+                        <div className="text-right truncate flex-1 min-w-0">
+                          <p className="font-urdu font-medium text-xs text-white leading-none truncate">{n.title}</p>
+                          <p className="text-[10px] text-slate-400 font-sans mt-0.5 truncate">تحریر: {n.author}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Buttons */}
+            <div className="flex gap-3 pt-2">
+              {isEditingPlaylist && (
+                <button
+                  id="playlist-cancel-btn"
+                  type="button"
+                  onClick={() => {
+                    setIsEditingPlaylist(false);
+                    setCurrentPlaylistId(null);
+                    setPlaylistName('');
+                    setPlaylistDescription('');
+                    setPlaylistNovelIds([]);
+                  }}
+                  className="px-4 py-2 bg-white/5 border border-white/10 text-white rounded-lg text-xs hover:bg-white/10 transition-colors"
+                >
+                  منسوخ کریں (Cancel)
+                </button>
+              )}
+              
+              <button
+                id="playlist-submit-btn"
+                type="submit"
+                disabled={isSavingPlaylist}
+                className="flex-1 py-3 bg-[#8b0000] hover:bg-[#dfbb5c] hover:text-black text-white hover:shadow-lg font-semibold rounded-xl text-xs transition-colors tracking-wider border border-[#dfbb5c]/20 flex items-center justify-center gap-2"
+              >
+                {isSavingPlaylist ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>محفوظ کیا جا رہا ہے...</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    <span>{isEditingPlaylist ? 'پلے لسٹ اپ ڈیٹ کریں (Save Updates)' : 'پلے لسٹ محفوظ کریں (Save Playlist)'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {/* Playlists List / Display Panel */}
+          <div className="lg:col-span-5 bg-black/40 border border-white/10 rounded-xl p-5 md:p-6 space-y-4">
+            <h4 className="font-urdu font-bold text-[#dfbb5c] text-base border-b border-white/10 pb-2">
+              مجموعہ پلے لسٹس ({playlists.length} Playlists)
+            </h4>
+
+            {playlists.length === 0 ? (
+              <div className="text-center py-10 text-slate-500 font-sans italic text-xs">
+                کوئی پلے لسٹ ابھی تک نہیں بنائی گئی۔
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                {playlists.map((pl) => (
+                  <div 
+                    key={pl.id}
+                    className="p-3 bg-black/60 border border-white/5 rounded-xl flex items-center justify-between gap-4 hover:border-[#dfbb5c]/40 transition-all group"
+                  >
+                    {/* Action buttons list */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        id={`btn-playlist-del-${pl.id}`}
+                        type="button"
+                        onClick={() => handlePlaylistDelete(pl.id, pl.name)}
+                        className="p-1.5 bg-red-950/20 border border-red-900/30 text-red-400 hover:text-white hover:bg-red-900 rounded-lg transition-colors"
+                        title="Delete Playlist"
+                      >
+                        <Trash className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        id={`btn-playlist-edit-load-${pl.id}`}
+                        type="button"
+                        onClick={() => handlePlaylistEditLoad(pl)}
+                        className="p-1.5 bg-blue-950/20 border border-blue-900/30 text-blue-400 hover:text-white hover:bg-blue-900 rounded-lg transition-colors"
+                        title="Edit Playlist Details"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="text-right truncate flex-1 min-w-0 font-urdu">
+                      <h5 className="font-urdu text-sm font-bold text-white group-hover:text-[#dfbb5c] transition-colors leading-relaxed truncate">
+                        {pl.name}
+                      </h5>
+                      {pl.description && (
+                        <p className="text-[11px] text-slate-400 truncate leading-relaxed">
+                          {pl.description}
+                        </p>
+                      )}
+                      <p className="text-[10px] text-slate-400 font-sans mt-0.5">
+                        {pl.novelIds?.length || 0} Novels combined
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Global Toast Success and Issue displays */}

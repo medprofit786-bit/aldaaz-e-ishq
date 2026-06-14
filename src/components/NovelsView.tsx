@@ -96,24 +96,24 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
     }
 
     return (
-      <div className="w-full h-full bg-gradient-to-br from-[#1a1a2e] to-[#0a0a0a] border-l-4 border-[#c9a84c] flex flex-col justify-between p-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(139,0,0,0.35),transparent)] pointer-events-none" />
-        <div className="self-end border border-[#c9a84c]/20 px-2 py-0.5 rounded text-[9px] font-mono tracking-widest text-[#c9a84c] uppercase">
+      <div className="w-full h-full bg-gradient-to-br from-[#fcfaf6] to-[#eae5da] border-l-4 border-[#8b0000] flex flex-col justify-between p-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(139,0,0,0.15),transparent)] pointer-events-none" />
+        <div className="self-end border border-[#dfbb5c]/40 px-2 py-0.5 rounded text-[9px] font-mono tracking-widest text-[#8b0000] uppercase font-bold bg-white/50">
           {novel.status === 'complete' ? 'COMPLETE' : 'ONGOING'}
         </div>
         <div className="space-y-1">
-          <p className="font-serif leading-relaxed text-right text-base font-bold text-[#c9a84c]">
+          <p className="font-serif leading-relaxed text-right text-base font-bold text-[#8b0000]">
             {novel.title}
           </p>
-          <p className="text-right text-[11px] text-gray-400 font-sans">
+          <p className="text-right text-[11px] text-slate-600 font-sans font-medium">
             {novel.author}
           </p>
         </div>
         <div className="flex justify-between items-center z-10">
-          <span className="text-[10px] text-[#c9a84c]/60 font-mono">
+          <span className="text-[10px] text-[#8b0000]/75 font-mono font-bold">
             {novel.parts} Parts
           </span>
-          <BookOpen className="w-4 h-4 text-[#c9a84c]/40" />
+          <BookOpen className="w-4 h-4 text-[#8b0000]/60" />
         </div>
       </div>
     );
@@ -123,31 +123,31 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
     <div id="novels-view" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
       {/* Title block */}
       <div className="text-center space-y-2 mt-8">
-        <h1 className="text-3xl sm:text-5xl font-bold font-urdu text-white tracking-wide py-2">
+        <h1 className="text-3xl sm:text-5xl font-bold font-urdu text-slate-800 tracking-wide py-2">
           ناولز کا خزانہ (Library)
         </h1>
-        <p className="text-sm text-gray-400 max-w-lg mx-auto">
+        <p className="text-sm text-slate-600 max-w-lg mx-auto">
           محبت، معمہ اور رشتوں کے جذبات پر مشتمل مکمل اور جاری ناولز کی مکمل فہرست۔
         </p>
       </div>
 
       {/* Search and Filters Segment */}
-      <div className="bg-[#1a1a2e]/60 border border-white/5 rounded-2xl p-6 shadow-xl space-y-6">
+      <div className="bg-white border border-black/5 rounded-2xl p-6 shadow-md space-y-6">
         <div className="flex flex-col md:flex-row gap-4 items-center">
           {/* Search Box Inputs */}
           <div className="relative w-full md:flex-1">
-            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input
               id="search-input"
               type="text"
               placeholder="ناول کا نام یا مصنف کا نام تلاش کریں... (Search by title or author)"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-6 pr-12 py-3 bg-[#0a0a0f] border border-[#c9a84c]/20 focus:border-[#c9a84c] rounded-xl text-sm text-white placeholder-gray-500 outline-none transition-all text-right"
+              className="w-full pl-6 pr-12 py-3 bg-[#fcfaf6] border border-[#dfbb5c]/40 focus:border-[#8b0000] focus:ring-1 focus:ring-[#8b0000] rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all text-right"
               dir="rtl"
             />
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#c9a84c] bg-[#8b0000]/15 px-3 py-2 rounded-lg border border-[#c9a84c]/10 self-stretch md:self-auto justify-center">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#8b0000] bg-[#8b0000]/10 px-3 py-2 rounded-lg border border-[#dfbb5c]/30 self-stretch md:self-auto justify-center font-bold">
             <Sliders className="w-4 h-4" />
             <span>{filteredNovels.length} Items Found</span>
           </div>
@@ -162,10 +162,10 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
                 key={g.value}
                 id={`filter-btn-${g.value}`}
                 onClick={() => setActiveFilter(g.value)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-300 font-medium ${
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-300 font-medium cursor-pointer ${
                   isSelected
-                    ? 'bg-[#8b0000] text-white border border-[#c9a84c]/50 shadow-[0_0_12px_rgba(139,0,0,0.4)]'
-                    : 'bg-[#0a0a0f] text-gray-400 border border-white/5 hover:border-[#c9a84c]/20 hover:text-white'
+                    ? 'bg-[#8b0000] text-white border border-[#dfbb5c]/30 shadow-md'
+                    : 'bg-[#fcfaf6] text-slate-600 border border-black/10 hover:border-[#8b0000]/30 hover:bg-[#8b0000]/5 hover:text-[#8b0000]'
                 }`}
               >
                 {g.label}
@@ -179,7 +179,7 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="bg-[#1a1a2e] rounded-2xl p-4 border border-white/5 space-y-4">
+            <div key={n} className="bg-white border border-black/5 rounded-2xl p-4 space-y-4 shadow-sm">
               <div className="w-full h-80 rounded-xl skeleton" />
               <div className="h-6 w-2/3 rounded skeleton" />
               <div className="h-4 w-1/2 rounded skeleton" />
@@ -188,10 +188,10 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
           ))}
         </div>
       ) : paginatedNovels.length === 0 ? (
-        <div id="no-novels-match" className="text-center py-20 bg-[#121222]/30 border border-white/5 rounded-2xl p-8 max-w-md mx-auto space-y-4">
-          <AlertCircle className="w-12 h-12 text-[#c9a84c] mx-auto" />
-          <h3 className="font-serif text-lg text-white font-semibold">کوئی ناول نہیں ملا</h3>
-          <p className="text-sm text-gray-400 leading-relaxed">
+        <div id="no-novels-match" className="text-center py-20 bg-white border border-black/5 rounded-2xl p-8 max-w-md mx-auto space-y-4 shadow-md">
+          <AlertCircle className="w-12 h-12 text-[#8b0000] mx-auto" />
+          <h3 className="font-serif text-lg text-slate-800 font-semibold">کوئی ناول نہیں ملا</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
             Aapki search ya select kiye gaye filter ke mutabiq koi novel library mein daryaft nahi ho saka.
           </p>
           <button
@@ -199,7 +199,7 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
               setSearchTerm('');
               setActiveFilter('All');
             }}
-            className="px-6 py-2.5 bg-[#8b0000] text-white hover:bg-[#8b0000]/80 rounded-xl text-xs font-semibold"
+            className="px-6 py-2.5 bg-[#8b0000] text-white hover:bg-[#a00000]/90 rounded-xl text-xs font-semibold cursor-pointer"
           >
             فلٹر ختم کریں (Clear Filters)
           </button>
@@ -210,17 +210,17 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
             <div
               key={novel.id}
               id={`novel-card-${novel.id}`}
-              className="group bg-[#1a1a2ebd] border border-white/5 hover:border-[#c9a84c]/30 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 flex flex-col justify-between"
+              className="group bg-white border border-black/5 hover:border-[#8b0000]/30 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 hover:-translate-y-1 flex flex-col justify-between"
             >
               <div>
                 {/* Visual Cover Header */}
-                <div className="relative aspect-[16/9] overflow-hidden bg-[#0a0a0f] m-4 rounded-xl book-shadow">
+                <div className="relative aspect-[16/9] overflow-hidden bg-slate-100 m-4 rounded-xl book-shadow">
                   {renderBookCover(novel)}
                   {/* Status Tag Overlay */}
-                  <span className={`absolute top-3 left-3 text-[10px] font-semibold tracking-wider px-2.5 py-1 rounded bg-[#0a0a0af0] border ${
+                  <span className={`absolute top-3 left-3 text-[10px] font-semibold tracking-wider px-2.5 py-1 rounded bg-white/90 shadow-md border ${
                     novel.status === 'complete' 
-                      ? 'border-[#c9a84c]/40 text-[#c9a84c]' 
-                      : 'border-[#8b0000]/40 text-[#ff4d4d]'
+                      ? 'border-[#8b0000]/30 text-[#8b0000]' 
+                      : 'border-[#dfbb5c]/50 text-amber-900'
                   }`}>
                     {novel.status === 'complete' ? 'Complete' : 'Ongoing'}
                   </span>
@@ -229,28 +229,28 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
                 {/* Info Text layout descriptors */}
                 <div className="p-6 pt-1 text-right space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs bg-[#8b0000]/15 text-[#c9a84c] px-2.5 py-1 rounded-md border border-[#c9a84c]/10">
+                    <span className="text-xs bg-[#8b0000]/10 text-[#8b0000] px-2.5 py-1 rounded-md border border-[#dfbb5c]/30 font-bold">
                       {novel.parts} Parts
                     </span>
-                    <h3 className="font-urdu text-xl font-bold text-white group-hover:text-[#c9a84c] transition-colors leading-relaxed truncate">
+                    <h3 className="font-urdu text-xl font-bold text-slate-800 group-hover:text-[#8b0000] transition-colors leading-relaxed truncate">
                       {novel.title}
                     </h3>
                   </div>
-                  <p className="text-xs text-gray-400 font-serif">
-                    مصنف: <span className="text-gray-200 font-medium">{novel.author}</span>
+                  <p className="text-xs text-slate-500 font-serif">
+                    مصنف: <span className="text-slate-800 font-semibold">{novel.author}</span>
                   </p>
                   
                   {/* Genre Badges list items */}
                   <div className="flex flex-wrap gap-1 justify-end pt-1">
                     {novel.genre && novel.genre.map((g) => (
-                      <span key={g} className="text-[10px] bg-white/5 hover:bg-[#8b0000]/10 text-gray-300 px-2 py-0.5 rounded border border-white/5 hover:border-[#c9a84c]/10">
+                      <span key={g} className="text-[10px] bg-[#fcfaf6] hover:bg-[#8b0000]/5 text-slate-600 px-2 py-0.5 rounded border border-black/5 font-semibold">
                         {g}
                       </span>
                     ))}
                   </div>
 
                   {/* Tagline or summary section description */}
-                  <p className="text-xs text-gray-400 text-right leading-relaxed h-10 overflow-hidden line-clamp-2">
+                  <p className="text-xs text-slate-600 text-right leading-relaxed h-10 overflow-hidden line-clamp-2">
                     {novel.tagline || novel.summary}
                   </p>
                 </div>
@@ -261,7 +261,7 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
                 <button
                   id={`read-btn-${novel.id}`}
                   onClick={() => onNavigate('novel', novel.id)}
-                  className="w-full py-3 bg-[#8b0000]/20 hover:bg-[#8b0000]/45 border border-[#8b0000]/30 hover:border-[#c9a84c] text-white hover:text-[#c9a84c] rounded-xl text-xs font-semibold tracking-wider transition-all duration-300"
+                  className="w-full py-3 bg-[#8b0000] hover:bg-[#a00000]/90 text-white rounded-xl text-xs font-semibold tracking-wider transition-all duration-300 shadow-sm cursor-pointer"
                 >
                   پڑھیں (Parho)
                 </button>
@@ -277,7 +277,7 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
           <button
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="px-4 py-2 bg-[#1a1a2e] border border-white/5 text-xs text-gray-400 rounded-lg hover:border-[#c9a84c] hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none"
+            className="px-4 py-2 bg-white border border-black/10 text-xs text-slate-600 rounded-lg hover:border-[#8b0000] hover:text-[#8b0000] transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer shadow-sm"
           >
             « Previous Page
           </button>
@@ -287,10 +287,10 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
               <button
                 key={pageNumber}
                 onClick={() => setCurrentPage(pageNumber)}
-                className={`w-9 h-9 rounded-lg border font-medium transition-all ${
+                className={`w-9 h-9 rounded-lg border font-medium transition-all cursor-pointer ${
                   currentPage === pageNumber
-                    ? 'bg-[#8b0000] border-[#c9a84c] text-[#c9a84c]'
-                    : 'bg-[#1a1a2e] border-white/5 text-gray-400 hover:border-[#c9a84c]/40 hover:text-white'
+                    ? 'bg-[#8b0000] border-[#8b0000] text-white font-bold shadow-md'
+                    : 'bg-white border-black/10 text-slate-650 hover:border-[#8b0000]/40 hover:text-[#8b0000]'
                 }`}
               >
                 {pageNumber}
@@ -301,7 +301,7 @@ export default function NovelsView({ onNavigate }: NovelsViewProps) {
           <button
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 bg-[#1a1a2e] border border-white/5 text-xs text-gray-400 rounded-lg hover:border-[#c9a84c] hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none"
+            className="px-4 py-2 bg-white border border-black/10 text-xs text-slate-600 rounded-lg hover:border-[#8b0000] hover:text-[#8b0000] transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer shadow-sm"
           >
             Next Page »
           </button>

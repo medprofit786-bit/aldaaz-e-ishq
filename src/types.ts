@@ -18,3 +18,12 @@ export interface Novel {
   partUrls?: string[]; // URLs for specific parts (e.g., pdf or docx Base64 data)
   partCovers?: string[]; // Custom cover images for specific parts
 }
+
+export interface Playlist {
+  id: string;
+  name: string;
+  description: string;
+  novelIds: string[]; // List of included novelId strings
+  createdAt: any;
+}
+

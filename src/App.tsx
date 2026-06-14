@@ -79,7 +79,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex flex-col justify-between selection:bg-[#8b0000] selection:text-[#c9a84c]">
+    <div className="min-h-screen bg-[#fcfaf6] flex flex-col justify-between selection:bg-[#8b0000] selection:text-[#c9a84c]">
       {/* Dynamic blurred header navigation */}
       <Header currentView={currentView} onNavigate={handleNavigation} />
 

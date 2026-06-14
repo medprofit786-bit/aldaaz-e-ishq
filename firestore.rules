@@ -14,6 +14,18 @@ service cloud.firestore {
       allow delete: if true;
     }
 
+    // Playlists collection
+    match /playlists/{playlistId} {
+      // Direct reads and list queries are globally public
+      allow read, get, list: if true;
+
+      // Admin write authentication via payload secret passcode
+      allow create, update: if request.resource.data.passcode == "@Adminauthorize";
+
+      // Allow deletion globally for standard operation
+      allow delete: if true;
+    }
+
     // Default global safety net for unhandled collections
     match /{document=**} {
       allow read, write: if false;
