@@ -177,7 +177,6 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
             </p>
           </motion.div>
 
-          {/* Action buttons */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -190,13 +189,6 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
               className="px-8 py-3.5 bg-[#8b0000] hover:bg-[#a00000] text-white rounded-sm font-bold tracking-widest text-xs transition-all shadow-xl shadow-[#8b0000]/30 transform hover:-translate-y-0.5 active:translate-y-0 uppercase"
             >
               ناولز پڑھیں (Novels Parho)
-            </button>
-            <button
-              id="hero-admin-write"
-              onClick={() => onNavigate('admin')}
-              className="px-8 py-3.5 border border-[#c9a84c] text-[#c9a84c] hover:bg-[#c9a84c]/10 rounded-sm font-bold tracking-widest text-xs transition-all transform hover:-translate-y-0.5 active:translate-y-0 uppercase"
-            >
-              نیا ناول شامل کریں (Add Novel)
             </button>
           </motion.div>
         </div>
